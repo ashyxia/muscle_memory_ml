@@ -1,0 +1,22 @@
+# Data & large binary artifacts
+data/
+checkpoints/
+results/*.csv
+*.pt
+*.pth
+*.tar.gz
+
+# Python & test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments & IDE
+.venv/
+venv/
+.env
+.vscode/
+.idea/

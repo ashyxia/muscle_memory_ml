@@ -1,0 +1,47 @@
+# E2: Sense B Mask Memory (M1, M1b, M2, M3, M4, M5, soft_prior, good_init)
+exp: e2
+dataset: cifar100
+data_dir: ./data
+arch: cifar_resnet18
+batch_size: 256
+val_size: 2000
+eval_every: 25
+use_amp: true
+seeds: [2, 3, 4, 5, 6]
+results_csv: results/results.csv
+
+stage1:
+  max_steps: 2000
+  lr: 0.001
+  weight_decay: 0.0001
+
+stage2:
+  damage_levels:
+    low: 200
+    medium: 600
+    high: 1500
+  lr: 0.001
+  weight_decay: 0.0001
+
+stage3:
+  probe_steps: 300
+  probe_lr: 0.01
+
+stage4:
+  K: 1500
+  lr: 0.001
+  weight_decay: 0.0001
+  target_ratio: 0.95
+
+conditions:
+  - M1
+  - M1b
+  - M2
+  - M3
+  - M4
+  - M5
+  - soft_prior
+  - good_init
+
+methods:
+  sparsity: 0.8
