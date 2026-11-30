@@ -54,10 +54,20 @@ def _opt_state_bytes(opt_state: Optional[Dict[str, Any]], keys: tuple[str, ...])
 def _prepare_opt_state(
     condition: str,
     opt_a_state: Optional[Dict[str, Any]],
-    seed: int,
+    opt_b_state: Optional[Dict[str, Any]] = None,
+    seed: int = 0,
 ) -> tuple[Optional[Dict[str, Any]], int]:
-    """Build optimizer state dict and stored_bytes for O1-O4."""
-    if condition == "O3" or not opt_a_state:
+    """Build optimizer state dict and stored_bytes for O1-O4 and O_B."""
+    if condition == "O3":
+        return None, 0
+
+    if condition == "O_B":
+        if not opt_b_state:
+            return None, 0
+        copied_b = copy.deepcopy(opt_b_state)
+        return copied_b, _opt_state_bytes(copied_b, ("exp_avg", "exp_avg_sq"))
+
+    if not opt_a_state:
         return None, 0
 
     copied = copy.deepcopy(opt_a_state)
@@ -119,9 +129,14 @@ def main() -> None:
         )
 
         ckpt_dir = os.path.join("checkpoints", "e7", f"seed_{seed}")
+        e1_ckpt_a_path = os.path.join("checkpoints", "e1", f"seed_{seed}", "ckpt_a.pt")
         model_a = build_task_model(cfg, device)
         s1_cfg = {**cfg["stage1"], "eval_every": cfg["eval_every"], "device": device, "use_amp": use_amp}
-        ckpt_a = stage_train_a(model_a, train_a, val_a, s1_cfg, ckpt_dir=ckpt_dir, seed=seed)
+        if not args.dry_run and os.path.exists(e1_ckpt_a_path):
+            ckpt_a = torch.load(e1_ckpt_a_path, map_location="cpu", weights_only=False)
+            model_a.load_state_dict({k: v.to(device) for k, v in ckpt_a["model_state"].items()})
+        else:
+            ckpt_a = stage_train_a(model_a, train_a, val_a, s1_cfg, ckpt_dir=ckpt_dir, seed=seed)
         probe_flops = estimate_extra_flops(model_a, input_shape, probe_samples=1000)
 
         target_acc = float(cfg["stage4"].get("target_ratio", 0.95)) * float(ckpt_a["acc_a_star"])
@@ -129,20 +144,26 @@ def main() -> None:
         s4_cfg = {**cfg["stage4"], "max_steps": K, "eval_every": cfg["eval_every"], "use_amp": use_amp}
 
         for dmg_name, dmg_steps in cfg["stage2"]["damage_levels"].items():
-            deg_cfg = {
-                "type": "finetune_b",
-                "steps": int(dmg_steps),
-                "lr": float(cfg["stage2"]["lr"]),
-                "weight_decay": float(cfg["stage2"].get("weight_decay", 0.0)),
-                "device": device,
-            }
-            model_deg, ckpt_deg = stage_degrade(
-                model_a,
-                deg_cfg,
-                loader_b=train_b,
-                val_loader_a=val_a,
-                ckpt_dir=os.path.join(ckpt_dir, dmg_name),
-            )
+            e1_ckpt_deg_path = os.path.join("checkpoints", "e1", f"seed_{seed}", dmg_name, "naive", "ckpt_deg.pt")
+            if not args.dry_run and os.path.exists(e1_ckpt_deg_path):
+                ckpt_deg = torch.load(e1_ckpt_deg_path, map_location="cpu", weights_only=False)
+                model_deg = build_task_model(cfg, device)
+                model_deg.load_state_dict({k: v.to(device) for k, v in ckpt_deg["model_state"].items()})
+            else:
+                deg_cfg = {
+                    "type": "finetune_b",
+                    "steps": int(dmg_steps),
+                    "lr": float(cfg["stage2"]["lr"]),
+                    "weight_decay": float(cfg["stage2"].get("weight_decay", 0.0)),
+                    "device": device,
+                }
+                model_deg, ckpt_deg = stage_degrade(
+                    model_a,
+                    deg_cfg,
+                    loader_b=train_b,
+                    val_loader_a=val_a,
+                    ckpt_dir=os.path.join(ckpt_dir, dmg_name),
+                )
             acc_b_before = evaluate_accuracy(model_deg, test_b, device=device)
             probe_res = stage_probe(
                 model_deg,
@@ -160,7 +181,9 @@ def main() -> None:
             T_naive = K
             for cond in conditions:
                 m_cond = copy.deepcopy(model_deg)
-                opt_state, stored_bytes = _prepare_opt_state(cond, ckpt_a.get("opt_state"), seed=seed)
+                opt_state, stored_bytes = _prepare_opt_state(
+                    cond, ckpt_a.get("opt_state"), opt_b_state=ckpt_deg.get("opt_b_state"), seed=seed
+                )
                 relearn_res = stage_relearn(
                     m_cond,
                     train_a,

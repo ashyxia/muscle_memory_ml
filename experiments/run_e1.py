@@ -283,9 +283,9 @@ def main() -> None:
                         model_a, input_shape, replay_steps=int(knob), replay_bs=replay_bs
                     )
                 elif cond == "replay_sleep":
-                    wake_every = int(m_cfg.get("wake_every", 200))
-                    sleep_steps = int(m_cfg.get("sleep_steps", 20))
-                    replay_bs = int(m_cfg.get("replay_bs", 32))
+                    wake_every = int(m_cfg.get("wake_every", 50))
+                    sleep_steps = int(m_cfg.get("sleep_steps", 25))
+                    sleep_bs = int(m_cfg.get("sleep_bs", m_cfg.get("replay_bs", 32)))
                     model_deg = copy.deepcopy(model_a).to(device)
                     opt_b = torch.optim.AdamW(model_deg.parameters(), lr=lr_b, weight_decay=wd_b)
                     train_with_sleep(
@@ -296,7 +296,7 @@ def main() -> None:
                         crit,
                         wake_every=wake_every,
                         sleep_steps=sleep_steps,
-                        bs=replay_bs,
+                        bs=sleep_bs,
                         device=device,
                         max_steps=int(knob),
                     )
@@ -308,7 +308,7 @@ def main() -> None:
                         model_a,
                         input_shape,
                         replay_steps=n_sleep_cycles * sleep_steps,
-                        replay_bs=replay_bs,
+                        replay_bs=sleep_bs,
                     )
                 else:
                     raise ValueError(f"Unknown E1 condition: {cond!r}")

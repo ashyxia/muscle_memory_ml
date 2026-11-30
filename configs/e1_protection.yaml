@@ -57,8 +57,9 @@ conditions:
 
 methods:
   per_class: 20
-  wake_every: 200
-  sleep_steps: 20
+  wake_every: 50
+  sleep_steps: 25
+  sleep_bs: 64
   replay_bs: 32
   ewc_lam: 10.0
   si_c: 0.1
