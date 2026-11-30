@@ -31,7 +31,7 @@ muscle_memory_ml/
 The project uses:
 
 - [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz)
-- [MNIST](https://yann.lecun.com/exdb/mnist/)
+- [MNIST](https://github.com/fgnt/mnist)
 - Synthetic data generated in memory (no download required)
 
 The CIFAR-100 and MNIST dataloaders download datasets automatically to `./data`
