@@ -27,6 +27,17 @@ muscle_memory_ml/
 └── requirements.txt          # Python dependencies
 ```
 
+## Datasets
+
+The project uses:
+
+- [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz)
+- [MNIST](https://yann.lecun.com/exdb/mnist/)
+- Synthetic data generated in memory (no download required)
+
+The CIFAR-100 and MNIST dataloaders download datasets automatically to `./data`
+when needed. Dataset files are excluded from this repository; see `.gitignore`.
+
 ## Setup
 
 Python 3.11+ with PyTorch (CUDA optional), torchvision, NumPy, PyYAML, pandas, tqdm, and pytest (no SciPy required):

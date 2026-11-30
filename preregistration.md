@@ -51,3 +51,21 @@ Across H1–H5, a **1.2x speedup** (`T_baseline / T_method >= 1.2`, i.e., `>= 16
 ## 5. Right-Censoring Rule (`>20%` Rule)
 - Relearning runs are capped at `K` steps. If a run does not reach `target` (e.g., `0.95 * acc_a_star`) within `K`, it is right-censored (`T_relearn = K`, `reached = False`).
 - **Decision Rule:** If the censored rate (`censored_rate = 1 - reach_rate`) exceeds **20% (`> 0.20`)** in any compared condition, `T_relearn` and `speedup_vs_naive` are treated as secondary/censored summaries, and **all confirmatory hypothesis tests (bootstrap CIs and permutation p-values) MUST rely on `relearn_auc`**, which is uncensored and well-defined over `[0, K]` for every run.
+
+---
+
+## 6. Gate 1 Lock & E0 Pilot Calibration Summary
+- **Gate 1 Lock Date:** `2026-12-01` (locked prior to all confirmatory runs on seeds `2..6`).
+- **Pilot Seeds:** `0, 1` (permanently excluded from all confirmatory `E1`–`E7` runs).
+- **Minimum Effect Threshold:** Locked at **1.2x speedup** (`>= 16.7%` step reduction).
+- **Pilot Baseline & H0 Sanity Check:**
+  - Seed 0: `acc_a_star = 0.6925` (`T_initial = 275`); `naive` `T_relearn` = `125 / 100 / 100` vs. `scratch` `225 / 225 / 175` (AUC `0.710–0.727` vs. `0.689–0.701`).
+  - Seed 1: `acc_a_star = 0.7985` (`T_initial = 550`); `naive` `T_relearn` = `100 / 100 / 75` vs. `scratch` `700 / 525 / 325` (AUC `0.799–0.803` vs. `0.735–0.738`).
+  - Zero censoring observed (`reached = True` for 12/12 runs at `K = 1500`).
+- **Calibrated Hyperparameters & Damage Knobs (propagated to `configs/e1`–`e7`):**
+  - `lr_relearn = 0.0003`, `lr_scratch = 0.0003` (selected by mean `relearn_auc`: `0.7632` and `0.7172`).
+  - `finetune_b` steps: `low = 138`, `medium = 263`, `high = 512`.
+  - `magnitude_prune` sparsity: `low = 0.7082`, `medium = 0.7886`, `high = 0.8537`.
+  - `gaussian_noise` `rel_std`: `low = 0.2109`, `medium = 0.3281`, `high = 0.5625`.
+  - `ewc_lam = 10.0`, `si_c = 0.1`.
+- **RTX 3060 12GB Runtime Benchmark:** E0 2-seed calibration completed in `8352.5s` (`139.3 min`); estimated total confirmatory runtime for `E1 + E2 + E3 + E7` (5 seeds `2..6`) is **~5–6 GPU-hours**.

@@ -17,9 +17,9 @@ stage1:
 
 stage2:
   damage_levels:
-    low: 200
-    medium: 600
-    high: 1500
+    low: 138
+    medium: 263
+    high: 512
   lr: 0.001
   weight_decay: 0.0001
 
@@ -29,7 +29,7 @@ stage3:
 
 stage4:
   K: 1500
-  lr: 0.001
+  lr: 0.0003
   weight_decay: 0.0001
   target_ratio: 0.95
 

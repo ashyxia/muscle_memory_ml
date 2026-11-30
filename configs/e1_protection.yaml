@@ -17,22 +17,22 @@ stage1:
 
 stage2:
   damage_levels:
-    low: 200
-    medium: 600
-    high: 1500
+    low: 138
+    medium: 263
+    high: 512
   degradations:
     finetune_b:
-      low: 200
-      medium: 600
-      high: 1500
+      low: 138
+      medium: 263
+      high: 512
     magnitude_prune:
-      low: 0.5
-      medium: 0.75
-      high: 0.9
+      low: 0.7082
+      medium: 0.7886
+      high: 0.8537
     gaussian_noise:
-      low: 0.2
-      medium: 0.5
-      high: 1.0
+      low: 0.2109
+      medium: 0.3281
+      high: 0.5625
   lr: 0.001
   weight_decay: 0.0001
 
@@ -42,7 +42,7 @@ stage3:
 
 stage4:
   K: 1500
-  lr: 0.001
+  lr: 0.0003
   weight_decay: 0.0001
   target_ratio: 0.95
 
@@ -60,6 +60,6 @@ methods:
   wake_every: 200
   sleep_steps: 20
   replay_bs: 32
-  ewc_lam: 100.0
-  si_c: 1.0
+  ewc_lam: 10.0
+  si_c: 0.1
   freeze_k: 0.2
