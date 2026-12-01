@@ -337,6 +337,8 @@ def stage_relearn(
 
     max_steps = int(cfg.get("max_steps", cfg.get("relearn_cap", 2000)))
     eval_every = int(cfg.get("eval_every", 50))
+    early_eval_every = int(cfg.get("early_eval_every", 5))
+    early_eval_until = int(cfg.get("early_eval_until", 50))
     stop_on_target = bool(cfg.get("stop_on_target", False))
     use_amp = bool(cfg.get("use_amp", False)) and torch.cuda.is_available() and str(device).startswith("cuda")
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
@@ -368,7 +370,11 @@ def stage_relearn(
         if masks is not None:
             _enforce_mask_step(model, masks)
 
-        if step % eval_every == 0 or step == max_steps:
+        if (
+            (early_eval_every > 0 and step <= early_eval_until and step % early_eval_every == 0)
+            or (step % eval_every == 0)
+            or (step == max_steps)
+        ):
             acc = evaluate_accuracy(model, val_loader_a, device=device)
             curve_steps.append(step)
             curve_acc.append(float(acc))

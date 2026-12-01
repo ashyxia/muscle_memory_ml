@@ -199,6 +199,14 @@ def main() -> None:
                 extra_flops = probe_flops + estimate_extra_flops(
                     model_a, input_shape, mask_params=mask_elems
                 )
+                stored = mask_storage_bytes(masks, packed=True)
+                if cond == "M1b":
+                    rewind_src = ckpt_a.get("rewind_state") or ckpt_a["theta_0_state"]
+                    stored += sum(
+                        t.numel() * t.element_size()
+                        for t in rewind_src.values()
+                        if torch.is_tensor(t)
+                    )
                 logger.log(
                     compute_result_row(
                         seed=seed,
@@ -214,10 +222,11 @@ def main() -> None:
                         target_acc=target_acc,
                         K=K,
                         T_naive=T_naive,
-                        stored_bytes=mask_storage_bytes(masks, packed=True),
+                        stored_bytes=stored,
                         extra_flops=extra_flops,
                     )
                 )
+            logger.flush()
 
     df = logger.flush()
     print(f"[E2] Logged {len(df)} total rows to {logger.csv_path}")

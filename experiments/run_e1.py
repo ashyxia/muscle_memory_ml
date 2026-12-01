@@ -261,7 +261,11 @@ def main() -> None:
                         h.remove()
                     acc_a_deg = evaluate_accuracy(model_deg, val_a, device=device)
                     ckpt_deg = {"acc_a_deg": float(acc_a_deg)}
-                    extra_flops += estimate_extra_flops(model_a, input_shape, fisher_samples=fisher_samples)
+                    freeze_elems = sum(f.numel() for f in fisher.values())
+                    stored_bytes = (freeze_elems + 7) // 8
+                    extra_flops += estimate_extra_flops(
+                        model_a, input_shape, fisher_samples=fisher_samples, mask_params=freeze_elems
+                    )
                 elif cond == "replay_mixed":
                     replay_bs = int(m_cfg.get("replay_bs", 32))
                     model_deg = copy.deepcopy(model_a).to(device)
@@ -353,6 +357,7 @@ def main() -> None:
                         extra_flops=extra_flops,
                     )
                 )
+            logger.flush()
 
     df = logger.flush()
     print(f"[E1] Logged {len(df)} total rows to {logger.csv_path}")

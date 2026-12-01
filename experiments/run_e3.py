@@ -155,6 +155,7 @@ def main() -> None:
                         extra_flops=probe_flops,
                     )
                 )
+            logger.flush()
 
     df = logger.flush()
     print(f"[E3] Logged {len(df)} total rows to {logger.csv_path}")
