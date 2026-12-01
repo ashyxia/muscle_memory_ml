@@ -26,6 +26,16 @@ muscle_memory_ml/
 ├── preregistration.md        # Pre-registered hypotheses H0–H5, comparators, and censoring rules
 └── requirements.txt          # Python dependencies
 ```
+## Datasets
+
+The project uses:
+
+- [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz)
+- [MNIST](https://github.com/fgnt/mnist)
+- Synthetic data generated in memory (no download required)
+
+The CIFAR-100 and MNIST dataloaders download datasets automatically to `./data`
+when needed. Dataset files are excluded from this repository; see `.gitignore`.
 
 ## Datasets
 
